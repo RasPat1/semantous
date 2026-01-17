@@ -4,7 +4,8 @@ import random
 import os
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'semantle-dynamic-graph-' + str(random.randint(1000, 9999)))
+# Use a static default for dev/prod if env var not set to prevent session invalidation on cold starts
+app.secret_key = os.environ.get('SECRET_KEY', 'semantle-dynamic-graph-dev-key')
 
 # Cache for similarities
 similarity_cache = {}
@@ -207,6 +208,12 @@ def hint():
         hint = f"The word is '{target[:3]}...'"
     
     return jsonify({'hint': hint, 'guess_count': guess_count})
+
+# Vercel needs this
+if __name__ != "__main__":
+    # Running on Vercel
+    app.config['SESSION_COOKIE_SECURE'] = True
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -9,9 +9,12 @@ def test_game_flow():
     """Test the basic game flow"""
     print("Testing Dynamic Semantle Game...")
     
+    # Use session to persist cookies
+    session = requests.Session()
+
     # Test 1: Set secret word
     print("\n1. Setting secret word 'ocean'...")
-    response = requests.post(f"{BASE_URL}/set_word", 
+    response = session.post(f"{BASE_URL}/set_word",
                            json={"word": "ocean", "model": "sentence-bert"})
     print(f"Response: {response.json()}")
     assert response.status_code == 200
@@ -22,7 +25,7 @@ def test_game_flow():
     
     for word in test_words:
         print(f"\n2. Guessing '{word}'...")
-        response = requests.post(f"{BASE_URL}/guess", 
+        response = session.post(f"{BASE_URL}/guess",
                                json={"word": word, "model": "sentence-bert"})
         data = response.json()
         print(f"   Score: {data.get('score', 'N/A')}%")
@@ -32,19 +35,19 @@ def test_game_flow():
     
     # Test 3: Test model switching
     print("\n3. Testing model switching to ConceptNet...")
-    response = requests.post(f"{BASE_URL}/calculate_similarities", 
+    response = session.post(f"{BASE_URL}/calculate_similarities",
                            json={"model": "conceptnet"})
     data = response.json()
     print(f"   Recalculated with {len(data.get('guess_scores', []))} scores")
     
     # Test 4: Get a hint
     print("\n4. Getting a hint...")
-    response = requests.get(f"{BASE_URL}/hint")
+    response = session.get(f"{BASE_URL}/hint")
     print(f"   Hint: {response.json().get('hint', 'N/A')}")
     
     # Test 5: Make the correct guess
     print("\n5. Making correct guess 'ocean'...")
-    response = requests.post(f"{BASE_URL}/guess", 
+    response = session.post(f"{BASE_URL}/guess",
                            json={"word": "ocean", "model": "conceptnet"})
     data = response.json()
     print(f"   Correct: {data.get('correct', False)}")
